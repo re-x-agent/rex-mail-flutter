@@ -29,6 +29,8 @@ class AppConfig {
   static String get oidcIssuer => dotenv.get('OIDC_ISSUER', fallback: '').trim();
   /// API resource indicator (RFC 8707) the access token is requested for. Explicit OIDC_RESOURCE wins; otherwise it follows the server the identity provider told us about (<origin>/jmap).
   static String get oidcResource {
+    // OIDC_USE_RESOURCE=false: the identity provider has no API resource for the service (e.g. free tier); use the plain (opaque) access token.
+    if (dotenv.get('OIDC_USE_RESOURCE', fallback: 'true').trim().toLowerCase() == 'false') return '';
     final explicit = dotenv.get('OIDC_RESOURCE', fallback: '').trim();
     if (explicit.isNotEmpty) return explicit;
     final server = _idpServerUrl == null ? null : Uri.tryParse(_idpServerUrl!);

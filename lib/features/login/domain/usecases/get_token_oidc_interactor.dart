@@ -44,8 +44,10 @@ class GetTokenOIDCInteractor {
         server = services.jmapUrl;
         await AppConfig.rememberIdpServer(server);
         // Ask again for an access token bound to that service (RFC 8707 resource), so the JMAP server accepts it.
-        token = await authenticationOIDCRepository.refreshTokenOIDC(
-          config.clientId, config.redirectUrl, config.discoveryUrl, config.scopes, token);
+        if (AppConfig.oidcResource.isNotEmpty) {
+          token = await authenticationOIDCRepository.refreshTokenOIDC(
+            config.clientId, config.redirectUrl, config.discoveryUrl, config.scopes, token);
+        }
       }
 
       await Future.wait([
