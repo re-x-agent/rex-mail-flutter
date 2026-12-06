@@ -109,6 +109,13 @@ class TwakeWelcomeController extends ReloadableController {
     AppUtils.launchLink(AppConfig.linagoraPrivacyUrl);
   }
 
+  /// RE-X build: one server, one identity provider.
+  void onClickSignInAtFixedServer() {
+    popAndPush(
+      AppRoutes.login,
+      arguments: LoginArguments(LoginFormType.none, fixedServer: true));
+  }
+
   void onClickSignIn(BuildContext context) {
     SmartDialog.showLoading(msg: AppLocalizations.of(context).loadingPleaseWait);
 

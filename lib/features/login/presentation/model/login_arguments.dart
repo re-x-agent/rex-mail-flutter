@@ -7,8 +7,11 @@ class LoginArguments extends RouterArguments {
   final LoginFormType loginFormType;
   final CompanyServerLoginInfo? loginInfo;
 
-  LoginArguments(this.loginFormType, {this.loginInfo});
+  /// Sign in straight at the identity provider this build is tied to (env.file OIDC_ISSUER), without asking for an address.
+  final bool fixedServer;
+
+  LoginArguments(this.loginFormType, {this.loginInfo, this.fixedServer = false});
 
   @override
-  List<Object?> get props => [loginFormType, loginInfo];
+  List<Object?> get props => [loginFormType, loginInfo, fixedServer];
 }

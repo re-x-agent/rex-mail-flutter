@@ -1,3 +1,4 @@
+import 'package:model/oidc/response/oidc_link_dto.dart';
 import 'dart:async';
 
 import 'package:core/presentation/extensions/url_extension.dart';
@@ -148,7 +149,9 @@ class LoginController extends ReloadableController {
               ? LoginFormType.dnsLookupForm
               : arguments.loginFormType;
 
-      if (hasPreviousCompanyServerLogin(arguments)) {
+      if (arguments.fixedServer && AppConfig.hasFixedServer) {
+        _signInAtFixedServer();
+      } else if (hasPreviousCompanyServerLogin(arguments)) {
         autoFillPreviousCompanyServerMail(arguments.loginInfo!);
       } else if (isCompanyServerLoginFlow(arguments)) {
         autoFillCompanyServerMail();
@@ -452,6 +455,13 @@ class LoginController extends ReloadableController {
         )
       );
     }
+  }
+
+  /// RE-X build: the server and the identity provider are fixed at build time, so go straight to the IdP's sign-in.
+  void _signInAtFixedServer() {
+    _baseUri = Uri.tryParse(AppConfig.baseUrl);
+    final issuer = Uri.parse(AppConfig.oidcIssuer);
+    getOIDCConfiguration(OIDCResponse('', [OIDCLinkDto(issuer, issuer)]));
   }
 
   void getOIDCConfiguration(OIDCResponse oidcResponse) {

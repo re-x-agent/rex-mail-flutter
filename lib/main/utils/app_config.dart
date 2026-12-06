@@ -24,6 +24,12 @@ class AppConfig {
   static String get baseUrl => dotenv.get('SERVER_URL', fallback: '');
   static String get domainRedirectUrl => dotenv.get('DOMAIN_REDIRECT_URL', fallback: '');
   static String get webOidcClientId => dotenv.get('WEB_OIDC_CLIENT_ID', fallback: '');
+  /// Fixed identity provider of this build (the OIDC issuer, e.g. https://<tenant>.logto.app/oidc). Empty = ask the user (upstream behaviour).
+  static String get oidcIssuer => dotenv.get('OIDC_ISSUER', fallback: '').trim();
+  /// API resource indicator (RFC 8707) the access token is requested for, so it comes back as a JWT with this audience.
+  static String get oidcResource => dotenv.get('OIDC_RESOURCE', fallback: '').trim();
+  /// True when the build is tied to one server and one identity provider: no address entry, no server discovery.
+  static bool get hasFixedServer => baseUrl.isNotEmpty && oidcIssuer.isNotEmpty;
   static String get mobileOidcClientId => dotenv.get('MOBILE_OIDC_CLIENT_ID', fallback: 'teammail-mobile');
   static bool get appGridDashboardAvailable {
     final supported = dotenv.get('APP_GRID_AVAILABLE', fallback: 'unsupported');

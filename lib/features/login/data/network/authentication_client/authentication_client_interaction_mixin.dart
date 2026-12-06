@@ -1,3 +1,4 @@
+import 'package:tmail_ui_user/main/utils/app_config.dart';
 import 'package:core/utils/app_logger.dart';
 import 'package:core/utils/build_utils.dart';
 import 'package:core/utils/platform_info.dart';
@@ -70,8 +71,12 @@ mixin AuthenticationClientInteractionMixin {
       refreshToken: refreshToken,
       grantType: GrantType.refreshToken,
       scopes: scopes,
+      additionalParameters: _resourceParameters,
     );
   }
+
+  Map<String, String>? get _resourceParameters =>
+      AppConfig.oidcResource.isEmpty ? null : {'resource': AppConfig.oidcResource};
 
   AuthorizationTokenRequest getAuthorizationTokenRequest(
     String clientId,
@@ -87,6 +92,7 @@ mixin AuthenticationClientInteractionMixin {
       scopes: scopes,
       externalUserAgent: getExternalUserAgent(),
       loginHint: loginHint,
+      additionalParameters: _resourceParameters,
       allowInsecureConnections: BuildUtils.isDebugMode,
     );
   }
