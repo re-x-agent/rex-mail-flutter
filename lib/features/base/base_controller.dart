@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:tmail_ui_user/main/utils/device_account_bridge.dart';
 import 'package:core/core.dart';
 import 'package:flutter/services.dart' as services;
 import 'package:contact/contact/model/capability_contact.dart';
@@ -718,6 +719,7 @@ abstract class BaseController extends GetxController
     }
     // Also covers a logout without context, where endDelegationSession never runs.
     getBinding<ActiveAccountWriter>()?.clear();
+    await DeviceAccountBridge.remove();
     await _clearSentryForSessionEnd();
     try {
       // Read before clear() flips it to none.

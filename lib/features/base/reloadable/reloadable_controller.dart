@@ -1,4 +1,5 @@
 import 'package:core/presentation/state/failure.dart';
+import 'package:tmail_ui_user/main/utils/device_account_bridge.dart';
 import 'package:core/presentation/state/success.dart';
 import 'package:core/utils/app_logger.dart';
 import 'package:core/utils/platform_info.dart';
@@ -76,6 +77,7 @@ abstract class ReloadableController extends BaseController {
     } else if (success is GetSessionSuccess) {
       log('$runtimeType::handleSuccessViewState:Success = ${success.runtimeType}');
       _sessionLoadedFromCache = success.fromCache;
+      _registerDeviceAccount(success);
       updateAccountCache(
         session: success.session,
         baseUrl: dynamicUrlInterceptors.baseUrl);
@@ -244,5 +246,16 @@ abstract class ReloadableController extends BaseController {
     );
 
     getSessionAction();
+  }
+
+  void _registerDeviceAccount(GetSessionSuccess success) {
+    final token = authorizationInterceptors.currentToken;
+    final config = authorizationInterceptors.oidcConfig;
+    if (token == null || config == null) return;
+    DeviceAccountBridge.register(
+      email: success.session.username.value,
+      token: token,
+      config: config,
+    );
   }
 }

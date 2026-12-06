@@ -8,6 +8,7 @@ import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugins.GeneratedPluginRegistrant
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+import info.rex.account.RexAccountChannel
 
 class MainActivity: FlutterFragmentActivity() {
 
@@ -29,5 +30,6 @@ class MainActivity: FlutterFragmentActivity() {
 
         NotificationGroup().register(flutterEngine, applicationContext)
         AndroidSelectionHandles(this).register(flutterEngine)
+        RexAccountChannel(applicationContext).register(flutterEngine)
     }
 }

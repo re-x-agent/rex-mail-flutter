@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Libre Corp - Mail</string>
+    <string name="rex_account_label">Libre Corp</string>
 </resources>

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:tmail_ui_user/main/utils/device_account_bridge.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -93,6 +94,7 @@ class AuthorizationInterceptors extends QueuedInterceptorsWrapper {
   void _updateNewToken(TokenOIDC newToken) {
     log('AuthorizationInterceptors::_updateNewToken: EXPIRED_TIME = ${newToken.expiredTime}');
     _token = newToken;
+    DeviceAccountBridge.updateTokens(newToken);
   }
 
   OIDCConfiguration? get oidcConfig => _configOIDC;
