@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:io';
 
 import 'package:core/utils/platform_info.dart';
@@ -26,10 +27,28 @@ class AppConfig {
   static String get webOidcClientId => dotenv.get('WEB_OIDC_CLIENT_ID', fallback: '');
   /// Fixed identity provider of this build (the OIDC issuer, e.g. https://<tenant>.logto.app/oidc). Empty = ask the user (upstream behaviour).
   static String get oidcIssuer => dotenv.get('OIDC_ISSUER', fallback: '').trim();
-  /// API resource indicator (RFC 8707) the access token is requested for, so it comes back as a JWT with this audience.
-  static String get oidcResource => dotenv.get('OIDC_RESOURCE', fallback: '').trim();
-  /// True when the build is tied to one server and one identity provider: no address entry, no server discovery.
-  static bool get hasFixedServer => baseUrl.isNotEmpty && oidcIssuer.isNotEmpty;
+  /// API resource indicator (RFC 8707) the access token is requested for. Explicit OIDC_RESOURCE wins; otherwise it follows the server the identity provider told us about (<origin>/jmap).
+  static String get oidcResource {
+    final explicit = dotenv.get('OIDC_RESOURCE', fallback: '').trim();
+    if (explicit.isNotEmpty) return explicit;
+    final server = _idpServerUrl == null ? null : Uri.tryParse(_idpServerUrl!);
+    return server == null ? '' : '${server.origin}/jmap';
+  }
+  static String? _idpServerUrl;
+  static const String _idpServerKey = 'rex_idp_server_url';
+  static Future<void> loadIdpServer() async {
+    _idpServerUrl = (await SharedPreferences.getInstance()).getString(_idpServerKey);
+  }
+  static Future<void> rememberIdpServer(Uri server) async {
+    _idpServerUrl = server.toString();
+    await (await SharedPreferences.getInstance()).setString(_idpServerKey, _idpServerUrl!);
+  }
+  /// The platform's service-discovery endpoint: with the access token it returns the tenant's service endpoints (JMAP URL etc.) as JSON.
+  static String get platformDiscoveryUrl => dotenv.get('PLATFORM_DISCOVERY_URL', fallback: '').trim();
+  /// Hosts (or domain suffixes) the identity provider may point this app to. Empty = any https host.
+  static List<String> get allowedServerHosts => dotenv.get('ALLOWED_SERVER_HOSTS', fallback: '').split(',').map((e) => e.trim().toLowerCase()).where((e) => e.isNotEmpty).toList();
+  /// True when the build is tied to one identity provider: no address entry. The server comes from SERVER_URL (managed override / test) or, by default, from the identity provider after sign-in.
+  static bool get hasFixedServer => oidcIssuer.isNotEmpty;
   static String get mobileOidcClientId => dotenv.get('MOBILE_OIDC_CLIENT_ID', fallback: 'teammail-mobile');
   static bool get appGridDashboardAvailable {
     final supported = dotenv.get('APP_GRID_AVAILABLE', fallback: 'unsupported');

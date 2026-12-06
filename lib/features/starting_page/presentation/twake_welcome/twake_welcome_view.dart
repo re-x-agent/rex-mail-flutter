@@ -40,7 +40,7 @@ class TwakeWelcomeView extends GetWidget<TwakeWelcomeController> {
                   const SizedBox(height: 24),
                   const Text('RE-X Mail', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 8),
-                  Text(Uri.parse(AppConfig.baseUrl).host, style: const TextStyle(fontSize: 14, color: Colors.black54)),
+                  const Text('Platform ID', style: TextStyle(fontSize: 14, color: Colors.black54)),
                   const SizedBox(height: 40),
                   SizedBox(
                     width: double.infinity,

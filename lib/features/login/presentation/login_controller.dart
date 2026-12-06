@@ -459,7 +459,8 @@ class LoginController extends ReloadableController {
 
   /// RE-X build: the server and the identity provider are fixed at build time, so go straight to the IdP's sign-in.
   void _signInAtFixedServer() {
-    _baseUri = Uri.tryParse(AppConfig.baseUrl);
+    // A managed/test override (SERVER_URL) wins; otherwise the server is discovered after sign-in.
+    _baseUri = AppConfig.baseUrl.isEmpty ? null : Uri.tryParse(AppConfig.baseUrl);
     final issuer = Uri.parse(AppConfig.oidcIssuer);
     getOIDCConfiguration(OIDCResponse('', [OIDCLinkDto(issuer, issuer)]));
   }
@@ -497,8 +498,8 @@ class LoginController extends ReloadableController {
   }
 
   void _getTokenOIDCAction(OIDCConfiguration config) {
-    if (_currentBaseUrl != null) {
-      consumeState(_getTokenOIDCInteractor.execute(_currentBaseUrl!, config));
+    if (_currentBaseUrl != null || AppConfig.hasFixedServer) {
+      consumeState(_getTokenOIDCInteractor.execute(_currentBaseUrl, config));
     } else {
       dispatchState(Left(GetTokenOIDCFailure(CanNotFoundBaseUrl())));
     }
@@ -521,7 +522,7 @@ class LoginController extends ReloadableController {
       removeCompanyServerLoginInfo();
     }
     synchronizeTokenAndGetSession(
-      baseUri: _currentBaseUrl!,
+      baseUri: success.baseUri,
       tokenOIDC: success.tokenOIDC,
       oidcConfiguration: success.configuration,
     );

@@ -16,6 +16,14 @@ abstract class AuthenticationOIDCRepository {
     String? loginHint,
   });
 
+  Future<TokenOIDC> refreshTokenOIDC(
+    String clientId,
+    String redirectUrl,
+    String discoveryUrl,
+    List<String> scopes,
+    TokenOIDC currentToken,
+  );
+
   Future<void> persistTokenOIDC(TokenOIDC tokenOidc);
 
   Future<void> persistTokenOIDCAt(String key, TokenOIDC tokenOidc);

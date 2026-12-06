@@ -46,6 +46,17 @@ class AuthenticationOIDCRepositoryImpl extends AuthenticationOIDCRepository {
   }
 
   @override
+  Future<TokenOIDC> refreshTokenOIDC(
+    String clientId,
+    String redirectUrl,
+    String discoveryUrl,
+    List<String> scopes,
+    TokenOIDC currentToken,
+  ) {
+    return _oidcDataSource.refreshTokenOIDC(clientId, redirectUrl, discoveryUrl, scopes, currentToken);
+  }
+
+  @override
   Future<TokenOIDC> getStoredTokenOIDC(String tokenIdHash) {
     return _oidcDataSource.getStoredTokenOIDC(tokenIdHash);
   }

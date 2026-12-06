@@ -76,6 +76,19 @@ class AuthenticationOIDCDataSourceImpl extends AuthenticationOIDCDataSource {
   }
 
   @override
+  Future<TokenOIDC> refreshTokenOIDC(
+    String clientId,
+    String redirectUrl,
+    String discoveryUrl,
+    List<String> scopes,
+    TokenOIDC currentToken,
+  ) {
+    return Future.sync(() async {
+      return await _authenticationClient.refreshingTokensOIDC(clientId, redirectUrl, discoveryUrl, scopes, currentToken);
+    }).catchError(_exceptionThrower.throwException);
+  }
+
+  @override
   Future<TokenOIDC> getStoredTokenOIDC(String tokenIdHash) {
     return Future.sync(() async {
       return await _tokenOidcCacheManager.getTokenOidc(tokenIdHash);
