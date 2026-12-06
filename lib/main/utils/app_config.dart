@@ -24,6 +24,7 @@ class AppConfig {
   static String get baseUrl => dotenv.get('SERVER_URL', fallback: '');
   static String get domainRedirectUrl => dotenv.get('DOMAIN_REDIRECT_URL', fallback: '');
   static String get webOidcClientId => dotenv.get('WEB_OIDC_CLIENT_ID', fallback: '');
+  static String get mobileOidcClientId => dotenv.get('MOBILE_OIDC_CLIENT_ID', fallback: 'teammail-mobile');
   static bool get appGridDashboardAvailable {
     final supported = dotenv.get('APP_GRID_AVAILABLE', fallback: 'unsupported');
     if (supported == 'supported') {

@@ -2,7 +2,8 @@ import 'package:core/utils/platform_info.dart';
 import 'package:tmail_ui_user/main/utils/app_config.dart';
 
 class OIDCConstant {
-  static String get mobileOidcClientId => 'teammail-mobile';
+  /// The native (PKCE) client registered at the identity provider. Overridable per build in env.file (MOBILE_OIDC_CLIENT_ID).
+  static String get mobileOidcClientId => AppConfig.mobileOidcClientId;
   static List<String> get oidcScope => ['openid', 'profile', 'email', 'offline_access'];
   static const String keyAuthorityOidc = 'KEY_AUTHORITY_OIDC';
   static const String authResponseKey = "auth_info";
